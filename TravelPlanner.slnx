@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TravelPlanner.Api/TravelPlanner.Api.csproj" />
+    <Project Path="src/TravelPlanner.Application/TravelPlanner.Application.csproj" />
+    <Project Path="src/TravelPlanner.Infrastructure/TravelPlanner.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TravelPlanner.IntegrationTests/TravelPlanner.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

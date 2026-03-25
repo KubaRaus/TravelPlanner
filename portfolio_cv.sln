@@ -1,0 +1,52 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TravelPlanner.Api", "src\TravelPlanner.Api\TravelPlanner.Api.csproj", "{A8124100-8CD6-5EFD-B2E1-9A7CC2C909FF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TravelPlanner.Application", "src\TravelPlanner.Application\TravelPlanner.Application.csproj", "{24648B0F-FC1B-B732-3C74-9B534BFDCB51}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TravelPlanner.Infrastructure", "src\TravelPlanner.Infrastructure\TravelPlanner.Infrastructure.csproj", "{CD83AF47-66B9-D527-1969-483F0992A0E1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TravelPlanner.IntegrationTests", "tests\TravelPlanner.IntegrationTests\TravelPlanner.IntegrationTests.csproj", "{7E309E55-D030-6C24-1CBC-80017CEF7537}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A8124100-8CD6-5EFD-B2E1-9A7CC2C909FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A8124100-8CD6-5EFD-B2E1-9A7CC2C909FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A8124100-8CD6-5EFD-B2E1-9A7CC2C909FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A8124100-8CD6-5EFD-B2E1-9A7CC2C909FF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{24648B0F-FC1B-B732-3C74-9B534BFDCB51}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{24648B0F-FC1B-B732-3C74-9B534BFDCB51}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{24648B0F-FC1B-B732-3C74-9B534BFDCB51}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{24648B0F-FC1B-B732-3C74-9B534BFDCB51}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CD83AF47-66B9-D527-1969-483F0992A0E1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CD83AF47-66B9-D527-1969-483F0992A0E1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CD83AF47-66B9-D527-1969-483F0992A0E1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CD83AF47-66B9-D527-1969-483F0992A0E1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7E309E55-D030-6C24-1CBC-80017CEF7537}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7E309E55-D030-6C24-1CBC-80017CEF7537}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7E309E55-D030-6C24-1CBC-80017CEF7537}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7E309E55-D030-6C24-1CBC-80017CEF7537}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A8124100-8CD6-5EFD-B2E1-9A7CC2C909FF} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{24648B0F-FC1B-B732-3C74-9B534BFDCB51} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{CD83AF47-66B9-D527-1969-483F0992A0E1} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{7E309E55-D030-6C24-1CBC-80017CEF7537} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {D1CACD00-7C1E-4EF0-9694-10834DBED845}
+	EndGlobalSection
+EndGlobal
