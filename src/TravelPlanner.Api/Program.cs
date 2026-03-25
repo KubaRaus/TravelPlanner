@@ -41,6 +41,15 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseExceptionHandler(exceptionApp =>
+{
+    exceptionApp.Run(async context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await context.Response.WriteAsJsonAsync(new ErrorResponse("Unexpected server error."));
+    });
+});
+
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -52,6 +61,21 @@ if (app.Configuration.GetValue("RunMigrationsOnStartup", true))
     db.Database.Migrate();
 }
 
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "Travel Planner API",
+    version = "v1",
+    docs = "/openapi"
+}));
+
+app.MapGet("/health", async (TravelPlannerDbContext dbContext, CancellationToken cancellationToken) =>
+{
+    var isHealthy = await dbContext.Database.CanConnectAsync(cancellationToken);
+    return isHealthy
+        ? Results.Ok(new HealthResponse("ok", "Database connection successful."))
+        : Error(StatusCodes.Status503ServiceUnavailable, "Database connection failed.");
+});
+
 app.MapPost("/auth/register", async (
     RegisterRequest request,
     TravelPlannerDbContext dbContext,
@@ -60,19 +84,19 @@ app.MapPost("/auth/register", async (
 {
     if (!IsValidEmail(request.Email))
     {
-        return Results.BadRequest(new { error = "Invalid email format." });
+        return Error(StatusCodes.Status400BadRequest, "Invalid email format.");
     }
 
     if (string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 8)
     {
-        return Results.BadRequest(new { error = "Password must have at least 8 characters." });
+        return Error(StatusCodes.Status400BadRequest, "Password must have at least 8 characters.");
     }
 
     var normalizedEmail = request.Email.Trim().ToLowerInvariant();
     var emailTaken = await dbContext.Users.AnyAsync(u => u.Email == normalizedEmail, cancellationToken);
     if (emailTaken)
     {
-        return Results.Conflict(new { error = "Email already in use." });
+        return Error(StatusCodes.Status409Conflict, "Email already in use.");
     }
 
     var user = new User
@@ -100,7 +124,7 @@ app.MapPost("/auth/login", async (
     var user = await dbContext.Users.SingleOrDefaultAsync(u => u.Email == normalizedEmail, cancellationToken);
     if (user is null || !passwordHasher.Verify(user.PasswordHash, request.Password))
     {
-        return Results.Unauthorized();
+        return Error(StatusCodes.Status401Unauthorized, "Invalid email or password.");
     }
 
     var token = jwtTokenService.CreateAccessToken(user.Id, user.Email);
@@ -117,17 +141,17 @@ secured.MapPost("/trips", async (
 {
     if (!TryGetCurrentUserId(principal, out var userId))
     {
-        return Results.Unauthorized();
+        return Error(StatusCodes.Status401Unauthorized, "Unauthorized.");
     }
 
     if (string.IsNullOrWhiteSpace(request.Name))
     {
-        return Results.BadRequest(new { error = "Trip name is required." });
+        return Error(StatusCodes.Status400BadRequest, "Trip name is required.");
     }
 
     if (request.EndDate < request.StartDate)
     {
-        return Results.BadRequest(new { error = "EndDate cannot be before StartDate." });
+        return Error(StatusCodes.Status400BadRequest, "EndDate cannot be before StartDate.");
     }
 
     var trip = new Trip
@@ -153,7 +177,7 @@ secured.MapGet("/trips", async (
 {
     if (!TryGetCurrentUserId(principal, out var userId))
     {
-        return Results.Unauthorized();
+        return Error(StatusCodes.Status401Unauthorized, "Unauthorized.");
     }
 
     var trips = await dbContext.Trips
@@ -174,7 +198,7 @@ secured.MapGet("/trips/{id:guid}", async (
 {
     if (!TryGetCurrentUserId(principal, out var userId))
     {
-        return Results.Unauthorized();
+        return Error(StatusCodes.Status401Unauthorized, "Unauthorized.");
     }
 
     var trip = await dbContext.Trips
@@ -182,7 +206,9 @@ secured.MapGet("/trips/{id:guid}", async (
         .Include(t => t.Places)
         .SingleOrDefaultAsync(t => t.Id == id && t.UserId == userId, cancellationToken);
 
-    return trip is null ? Results.NotFound() : Results.Ok(ToTripDetailsResponse(trip));
+    return trip is null
+        ? Error(StatusCodes.Status404NotFound, "Trip not found.")
+        : Results.Ok(ToTripDetailsResponse(trip));
 });
 
 secured.MapPost("/trips/{id:guid}/places", async (
@@ -195,12 +221,12 @@ secured.MapPost("/trips/{id:guid}/places", async (
 {
     if (!TryGetCurrentUserId(principal, out var userId))
     {
-        return Results.Unauthorized();
+        return Error(StatusCodes.Status401Unauthorized, "Unauthorized.");
     }
 
     if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Query))
     {
-        return Results.BadRequest(new { error = "Name and query are required." });
+        return Error(StatusCodes.Status400BadRequest, "Name and query are required.");
     }
 
     var trip = await dbContext.Trips
@@ -209,13 +235,13 @@ secured.MapPost("/trips/{id:guid}/places", async (
 
     if (trip is null)
     {
-        return Results.NotFound();
+        return Error(StatusCodes.Status404NotFound, "Trip not found.");
     }
 
     var geocodedPlace = await geocodingClient.GeocodeAsync(request.Query, cancellationToken);
     if (geocodedPlace is null)
     {
-        return Results.NotFound(new { error = "No location found for query." });
+        return Error(StatusCodes.Status404NotFound, "No location found for query.");
     }
 
     var place = new TripPlace
@@ -244,7 +270,7 @@ secured.MapGet("/places/geocode", async (
 {
     if (string.IsNullOrWhiteSpace(query))
     {
-        return Results.BadRequest(new { error = "Query is required." });
+        return Error(StatusCodes.Status400BadRequest, "Query is required.");
     }
 
     var results = await geocodingClient.SearchAsync(query, cancellationToken);
@@ -262,7 +288,7 @@ secured.MapGet("/weather", async (
     var forecast = await weatherClient.GetDailyForecastAsync(lat, lon, requestedDate, cancellationToken);
     if (forecast is null)
     {
-        return Results.NotFound(new { error = "No weather data for given date/location." });
+        return Error(StatusCodes.Status404NotFound, "No weather data for given date/location.");
     }
 
     return Results.Ok(new WeatherResponse(
@@ -308,6 +334,11 @@ static TripDetailsResponse ToTripDetailsResponse(Trip trip)
     return new TripDetailsResponse(trip.Id, trip.Name, trip.StartDate, trip.EndDate, trip.CreatedAt, places);
 }
 
+static IResult Error(int statusCode, string message)
+{
+    return Results.Json(new ErrorResponse(message), statusCode: statusCode);
+}
+
 public sealed record RegisterRequest(string Email, string Password);
 public sealed record RegisterResponse(Guid Id, string Email, DateTimeOffset CreatedAt);
 public sealed record LoginRequest(string Email, string Password);
@@ -341,5 +372,7 @@ public sealed record TripPlaceResponse(
 
 public sealed record GeocodeResponse(string DisplayName, double Latitude, double Longitude);
 public sealed record WeatherResponse(DateOnly Date, double TemperatureMin, double TemperatureMax, int WeatherCode);
+public sealed record ErrorResponse(string Error);
+public sealed record HealthResponse(string Status, string Message);
 
 public partial class Program;
