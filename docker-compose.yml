@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: travelplanner-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: travelplanner
+    ports:
+      - "5432:5432"
+    volumes:
+      - travelplanner_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d travelplanner"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: src/TravelPlanner.Api/Dockerfile
+    container_name: travelplanner-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=travelplanner;Username=postgres;Password=postgres
+      RunMigrationsOnStartup: "true"
+      Jwt__Issuer: TravelPlanner
+      Jwt__Audience: TravelPlanner.Client
+      Jwt__SigningKey: travelplanner-super-secret-key-change-me-2026
+      Jwt__AccessTokenMinutes: 60
+      ExternalApis__NominatimBaseUrl: https://nominatim.openstreetmap.org/
+      ExternalApis__OpenMeteoBaseUrl: https://api.open-meteo.com/
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  travelplanner_pgdata:
+
